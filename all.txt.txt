@@ -1,0 +1,215 @@
+# ==========================================================
+# 1. Uninformed Search Method (BFS) - User Input
+# ==========================================================
+
+from collections import deque
+
+graph = {}
+
+n = int(input("Enter number of nodes: "))
+
+for i in range(n):
+    node = input("Enter node name: ")
+    neighbors = input(f"Enter neighbors of {node} separated by space: ").split()
+    graph[node] = neighbors
+
+start = input("Enter start node: ")
+goal = input("Enter goal node: ")
+
+def bfs(start, goal):
+    queue = deque([[start]])
+    visited = set()
+
+    while queue:
+        path = queue.popleft()
+        node = path[-1]
+
+        if node == goal:
+            return path
+
+        if node not in visited:
+            visited.add(node)
+
+            for neighbor in graph[node]:
+                new_path = list(path)
+                new_path.append(neighbor)
+                queue.append(new_path)
+
+print("BFS Path:", bfs(start, goal))
+
+# ==========================================================
+# 2. Informed Search Method (A*) - User Input
+# ==========================================================
+
+import heapq
+
+graph = {}
+heuristic = {}
+
+n = int(input("Enter number of nodes: "))
+
+for i in range(n):
+    node = input("Enter node name: ")
+    h = int(input(f"Enter heuristic value of {node}: "))
+    heuristic[node] = h
+
+    m = int(input(f"Enter number of neighbors of {node}: "))
+    neighbors = []
+
+    for j in range(m):
+        nb = input("Neighbor name: ")
+        cost = int(input("Cost: "))
+        neighbors.append((nb, cost))
+
+    graph[node] = neighbors
+
+start = input("Enter start node: ")
+goal = input("Enter goal node: ")
+
+def astar(start, goal):
+    pq = [(0, start, [])]
+
+    while pq:
+        cost, node, path = heapq.heappop(pq)
+        path = path + [node]
+
+        if node == goal:
+            return path
+
+        for neighbor, weight in graph[node]:
+            heapq.heappush(pq, (cost + weight + heuristic[neighbor], neighbor, path))
+
+print("A* Path:", astar(start, goal))
+
+
+# ==========================================================
+# 3. Greedy Best First Search - User Input
+# ==========================================================
+
+import heapq
+
+graph = {}
+heuristic = {}
+
+n = int(input("Enter number of nodes: "))
+
+for i in range(n):
+    node = input("Enter node name: ")
+    heuristic[node] = int(input(f"Enter heuristic value of {node}: "))
+    graph[node] = input(f"Enter neighbors of {node}: ").split()
+
+start = input("Enter start node: ")
+goal = input("Enter goal node: ")
+
+def greedy(start, goal):
+    pq = [(heuristic[start], start, [])]
+    visited = set()
+
+    while pq:
+        h, node, path = heapq.heappop(pq)
+        path = path + [node]
+
+        if node == goal:
+            return path
+
+        if node not in visited:
+            visited.add(node)
+
+            for neighbor in graph[node]:
+                heapq.heappush(pq, (heuristic[neighbor], neighbor, path))
+
+print("Greedy Path:", greedy(start, goal))
+
+
+# ==========================================================
+# 4. Mini-Max Algorithm - User Input
+# ==========================================================
+
+import math
+
+def minimax(depth, nodeIndex, isMax, values, height):
+    if depth == height:
+        return values[nodeIndex]
+
+    if isMax:
+        return max(
+            minimax(depth+1, nodeIndex*2, False, values, height),
+            minimax(depth+1, nodeIndex*2+1, False, values, height)
+        )
+    else:
+        return min(
+            minimax(depth+1, nodeIndex*2, True, values, height),
+            minimax(depth+1, nodeIndex*2+1, True, values, height)
+        )
+
+values = list(map(int, input("Enter leaf node values separated by space: ").split()))
+height = int(math.log2(len(values)))
+
+print("Optimal Value:", minimax(0, 0, True, values, height))
+
+# ==========================================================
+# 5. Genetic Algorithm - User Input
+# ==========================================================
+
+import random
+
+population = input("Enter initial population separated by space: ").split()
+
+def fitness(chromosome):
+    return chromosome.count('1')
+
+gen = int(input("Enter number of generations: "))
+
+for generation in range(gen):
+    population = sorted(population, key=fitness, reverse=True)
+
+    print("Generation", generation, population)
+
+    parent1 = population[0]
+    parent2 = population[1]
+
+    crossover = random.randint(1, len(parent1)-1)
+
+    child = parent1[:crossover] + parent2[crossover:]
+
+    mutation = list(child)
+    pos = random.randint(0, len(child)-1)
+    mutation[pos] = '1' if mutation[pos]=='0' else '0'
+
+    population[-1] = ''.join(mutation)
+
+# ==========================================================
+# 6. FoPL Implementation - User Input
+# ==========================================================
+
+facts = {
+    "human": [],
+    "mortal": []
+}
+
+n = int(input("Enter number of humans: "))
+
+for i in range(n):
+    person = input("Enter human name: ")
+    facts["human"].append(person)
+
+for person in facts["human"]:
+    facts["mortal"].append(person)
+
+print("Humans:", facts["human"])
+print("Mortals:", facts["mortal"])
+
+
+# ==========================================================
+# 7. Bayesian Network - User Input
+# ==========================================================
+
+P_Rain = float(input("Enter P(Rain): "))
+P_Sprinkler_given_Rain = float(input("Enter P(Sprinkler|Rain): "))
+P_Wet_given_Rain_Sprinkler = float(input("Enter P(WetGrass|Rain,Sprinkler): "))
+
+P = P_Rain * P_Sprinkler_given_Rain * P_Wet_given_Rain_Sprinkler
+
+print("Probability of Rain and Wet Grass =", P)
+
+
